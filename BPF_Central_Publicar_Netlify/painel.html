@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>BPF Central — Monitoramento de Demandas</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <svg class="svg-sprite" aria-hidden="true">
+    <symbol id="i-menu" viewBox="0 0 24 24">
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </symbol>
+    <symbol id="i-dashboard" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="7" height="7" rx="1" />
+      <rect x="14" y="3" width="7" height="7" rx="1" />
+      <rect x="3" y="14" width="7" height="7" rx="1" />
+      <rect x="14" y="14" width="7" height="7" rx="1" />
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-4-4" />
+    </symbol>
+    <symbol id="i-timeline" viewBox="0 0 24 24">
+      <path d="M5 5v14M5 8h6M5 16h10M11 5v6M15 13v6M19 5v14" />
+    </symbol>
+    <symbol id="i-supplier" viewBox="0 0 24 24">
+      <circle cx="8" cy="7" r="3" />
+      <circle cx="17" cy="8" r="2.5" />
+      <path d="M3 20v-2a5 5 0 0 1 10 0v2M13 20v-1.5a4 4 0 0 1 8 0V20" />
+    </symbol>
+    <symbol id="i-finance" viewBox="0 0 24 24">
+      <path d="M4 19V9M10 19V5M16 19v-7M22 19H2" />
+      <path d="m3 7 6-4 6 5 6-5" />
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24">
+      <path d="M12 3 2.5 20h19L12 3Z" />
+      <path d="M12 9v4M12 17h.01" />
+    </symbol>
+    <symbol id="i-report" viewBox="0 0 24 24">
+      <path d="M6 2h9l4 4v16H6z" />
+      <path d="M14 2v5h5M9 12h7M9 16h7M9 8h2" />
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3" />
+      <path
+        d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1v.1h-4v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1-.4h-.1v-4H3A1.7 1.7 0 0 0 4.6 8.5a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1v-.1h4V3a1.7 1.7 0 0 0 1.1 1.6 1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9c.1.4.3.7.6 1 .3.2.6.4 1 .4h.1v4H21a1.7 1.7 0 0 0-1.6.6Z" />
+    </symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24">
+      <path d="M20 6v5h-5M4 18v-5h5" />
+      <path d="M6.1 9a7 7 0 0 1 11.5-2.6L20 9M4 15l2.4 2.6A7 7 0 0 0 18 15" />
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 3v12M7 10l5 5 5-5M4 21h16" />
+    </symbol>
+    <symbol id="i-file" viewBox="0 0 24 24">
+      <path d="M6 2h9l4 4v16H6z" />
+      <path d="M14 2v5h5" />
+    </symbol>
+    <symbol id="i-order" viewBox="0 0 24 24">
+      <rect x="5" y="4" width="14" height="17" rx="2" />
+      <path d="M9 4V2h6v2M9 9h6M9 13h6M9 17h4" />
+    </symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24">
+      <path d="M3 4h2l2.4 10h9.7l2-7H7" />
+      <circle cx="9" cy="19" r="1.5" />
+      <circle cx="17" cy="19" r="1.5" />
+    </symbol>
+    <symbol id="i-invoice" viewBox="0 0 24 24">
+      <path d="M6 2h9l4 4v16H6z" />
+      <path d="M14 2v5h5M9 12h6M9 16h6" />
+    </symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24">
+      <path d="M3 6h11v10H3zM14 10h4l3 3v3h-7z" />
+      <circle cx="7" cy="18" r="2" />
+      <circle cx="18" cy="18" r="2" />
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </symbol>
+    <symbol id="i-critical" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v6M12 17h.01" />
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24">
+      <path d="m9 18 6-6-6-6" />
+    </symbol>
+    <symbol id="i-box" viewBox="0 0 24 24">
+      <path d="m4 7 8-4 8 4-8 4-8-4Z" />
+      <path d="M4 7v10l8 4 8-4V7M12 11v10" />
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" />
+      <path d="m8 12 3 3 5-6" />
+    </symbol>
+    <symbol id="i-user" viewBox="0 0 24 24">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21a8 8 0 0 1 16 0" />
+    </symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24">
+      <path d="M4 5h16M7 12h10M10 19h4" />
+    </symbol>
+    <symbol id="i-print" viewBox="0 0 24 24">
+      <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+      <path d="M6 14h12v8H6z" />
+    </symbol>
+  </svg>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-row">
+        <div class="brand" aria-label="Nexa">
+          <span class="brand-n">n</span><span>e</span><span class="brand-x">x</span><span>a</span>
+        </div>
+        <button class="icon-button sidebar-toggle" id="sidebarToggle" aria-label="Recolher menu">
+          <svg>
+            <use href="#i-menu"></use>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Navegação principal">
+        <button class="nav-item active" data-view="dashboard"><svg>
+            <use href="#i-dashboard"></use>
+          </svg><span>Painel Principal</span></button>
+        <button class="nav-item" data-view="demandas"><svg>
+            <use href="#i-search"></use>
+          </svg><span>Consultar Demandas</span></button>
+        <button class="nav-item" data-view="historico"><svg>
+            <use href="#i-check"></use>
+          </svg><span>Histórico Concluídos</span><span class="nav-badge history-badge"
+            id="historyBadge">0</span></button>
+        <button class="nav-item" data-view="aprovisionamento"><svg>
+            <use href="#i-order"></use>
+          </svg><span>Aprovisionamento</span><span class="nav-badge provisioning-badge"
+            id="provisioningBadge">0</span></button>
+        <button class="nav-item" data-view="financeiro"><svg>
+            <use href="#i-finance"></use>
+          </svg><span>Financeiro</span></button>
+        <button class="nav-item" data-view="relatorios"><svg>
+            <use href="#i-report"></use>
+          </svg><span>Relatórios</span></button>
+      </nav>
+
+      <div class="sidebar-user">
+        <div class="user-avatar">MC</div>
+        <div class="user-copy"><strong>Comprador Nexa</strong><span>Suprimentos</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-title">
+          <button class="icon-button mobile-menu" id="mobileMenu" aria-label="Abrir menu"><svg>
+              <use href="#i-menu"></use>
+            </svg></button>
+          <div>
+            <h1 id="pageTitle">BPF CENTRAL</h1>
+            <p id="pageSubtitle">Monitoramento de Demandas</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="last-update"><span>Última atualização</span><strong id="lastUpdate">—</strong></div>
+          <button class="button button-primary" id="importButton" hidden><svg>
+              <use href="#i-file"></use>
+            </svg><span>Importar Excel</span></button>
+          <button class="button button-secondary" id="exportButton"><svg>
+              <use href="#i-download"></use>
+            </svg>Exportar</button>
+          <input id="excelFileInput" type="file" accept=".xlsx,.xlsm,.xlsb,.xls" hidden>
+        </div>
+      </header>
+
+      <div class="content-area">
+        <section class="view active" id="view-dashboard">
+          <div class="filter-bar">
+            <div class="filter-label"><svg>
+                <use href="#i-filter"></use>
+              </svg><span>Filtros do painel</span></div>
+            <label>Mês da necessidade<select id="monthFilter">
+                <option value="todos">Todos os meses</option>
+              </select></label>
+            <label>Fornecedor<select id="supplierFilter">
+                <option value="todos">Todos os fornecedores</option>
+              </select></label>
+            <label>Status<select id="statusFilter">
+                <option value="todos">Todos os status</option>
+              </select></label>
+            <button class="button button-ghost" id="clearFilters">Limpar filtros</button>
+          </div>
+
+          <div class="kpi-grid" id="kpiGrid"></div>
+
+          <div class="dashboard-grid">
+            <article class="card funnel-card span-4">
+              <div class="card-header">
+                <div><span class="eyebrow">Fluxo operacional</span>
+                  <h2>Status das ordens</h2>
+                </div><span class="card-note">Ordens únicas</span>
+              </div>
+              <div id="funnelChart" class="funnel-chart"></div>
+            </article>
+
+            <article class="card lead-card span-5">
+              <div class="card-header">
+                <div><span class="eyebrow">Eficiência do processo</span>
+                  <h2>Lead time médio</h2>
+                </div><span class="card-note" id="leadTotal">—</span>
+              </div>
+              <div id="leadTimeChart" class="lead-time-chart"></div>
+            </article>
+
+            <article class="card otif-card span-3">
+              <div class="card-header">
+                <div><span class="eyebrow">Desempenho</span>
+                  <h2>Entregas no prazo</h2>
+                </div>
+              </div>
+              <div class="gauge-wrap">
+                <div class="gauge" id="otifGauge">
+                  <div class="gauge-center"><strong id="otifValue">0%</strong><span>OTIF operacional</span></div>
+                </div>
+                <p id="otifDetail">Sem entregas avaliadas</p>
+              </div>
+            </article>
+            <article class="card supplier-delays-card span-12">
+              <div class="card-header">
+                <div><span class="eyebrow">Acompanhamento de atrasos</span>
+                  <h2>Fornecedores com materiais atrasados</h2>
+                </div>
+                <span class="card-note" id="supplierDelaySummary">—</span>
+              </div>
+              <div class="table-scroll supplier-delay-scroll">
+                <table class="data-table supplier-delay-table">
+                  <thead>
+                    <tr>
+                      <th>Fornecedor</th>
+                      <th>Materiais atrasados</th>
+                      <th>Ordens afetadas</th>
+                      <th>Atraso médio</th>
+                      <th>Maior atraso</th>
+                      <th>Valor em atraso</th>
+                    </tr>
+                  </thead>
+                  <tbody id="supplierDelayTable"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="card insights-card span-12">
+              <div class="card-header">
+                <div><span class="eyebrow">Leitura automática</span>
+                  <h2>Indicadores inteligentes</h2>
+                </div>
+              </div>
+              <div id="insightGrid" class="insight-grid"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="view-demandas">
+          <div class="page-panel">
+            <article class="order-lookup-card" id="orderLookupCard">
+              <div class="order-lookup-header">
+                <div>
+                  <span class="eyebrow">Consulta rápida</span>
+                  <h2>Pesquisar ordem</h2>
+                  <p>Digite o número da ordem para visualizar o local de instalação, materiais, requisições, pedidos,
+                    fornecedores, datas, documentos SAP e valores.</p>
+                </div>
+                <div class="order-lookup-badge"><svg>
+                    <use href="#i-order"></use>
+                  </svg><span>Visão completa da ordem</span></div>
+              </div>
+              <form class="order-lookup-form" id="orderLookupForm">
+                <div class="order-lookup-input">
+                  <svg>
+                    <use href="#i-search"></use>
+                  </svg>
+                  <input id="orderLookupInput" type="search" inputmode="numeric" list="orderLookupOptions"
+                    placeholder="Ex.: 160529268" autocomplete="off" aria-label="Número da ordem">
+                  <datalist id="orderLookupOptions"></datalist>
+                </div>
+                <button class="button button-primary" type="submit"><svg>
+                    <use href="#i-search"></use>
+                  </svg>Consultar ordem</button>
+                <button class="button button-ghost" id="orderLookupClear" type="button" hidden>Limpar</button>
+              </form>
+              <div class="order-lookup-result" id="orderLookupResult" aria-live="polite">
+                <div class="order-lookup-empty"><svg>
+                    <use href="#i-order"></use>
+                  </svg>
+                  <div><strong>Consulte uma ordem</strong><span>Os dados completos serão exibidos neste espaço.</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <div class="section-heading">
+              <div><span class="eyebrow">Base detalhada</span>
+                <h2>Consulta de demandas</h2>
+                <p>Pesquise por ordem, material, requisição, pedido, fornecedor ou descrição.</p>
+              </div>
+              <div class="search-box"><svg>
+                  <use href="#i-search"></use>
+                </svg><input id="demandSearch" type="search" placeholder="Pesquisar na base..."></div>
+            </div>
+            <div class="mini-filter-row">
+              <select id="demandStatusFilter">
+                <option value="todos">Todos os status</option>
+              </select>
+              <select id="demandSupplierFilter">
+                <option value="todos">Todos os fornecedores</option>
+              </select>
+              <button class="button button-secondary" id="demandExport"><svg>
+                  <use href="#i-download"></use>
+                </svg>Exportar resultado</button>
+            </div>
+            <div class="table-scroll large">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Status</th>
+                    <th>Ordem</th>
+                    <th>Material</th>
+                    <th>Descrição</th>
+                    <th>Fornecedor</th>
+                    <th>Pedido</th>
+                    <th>Necessidade</th>
+                    <th>Remessa</th>
+                    <th>Dias</th>
+                    <th>Valor</th>
+                  </tr>
+                </thead>
+                <tbody id="demandTable"></tbody>
+              </table>
+            </div>
+            <div class="pagination"><span id="demandCount">0 registros</span>
+              <div><button id="prevPage">Anterior</button><span id="pageIndicator">1 / 1</span><button
+                  id="nextPage">Próxima</button></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-historico">
+          <div class="page-panel history-panel">
+            <div class="section-heading history-heading">
+              <div>
+                <span class="eyebrow">Materiais disponíveis na unidade</span>
+                <h2>Histórico de concluídos</h2>
+                <p>Todos os materiais com Data de entrada física preenchida. O histórico é acumulado e mantém registros
+                  antigos mesmo após novas atualizações.</p>
+              </div>
+              <button class="button button-secondary" id="historyExport"><svg>
+                  <use href="#i-download"></use>
+                </svg>Exportar histórico</button>
+            </div>
+
+            <div class="history-received-banner">
+              <div class="history-received-icon"><svg>
+                  <use href="#i-check"></use>
+                </svg></div>
+              <div>
+                <strong>Regra de conclusão física</strong>
+                <span>O material entra no histórico quando a coluna Data de entrada física possui uma data
+                  válida.</span>
+              </div>
+              <div class="history-source">
+                <span>Arquivo persistente</span>
+                <strong>historico_concluidos.json</strong>
+              </div>
+            </div>
+
+            <div id="historyKpis" class="summary-grid history-summary"></div>
+
+            <div class="history-filter-bar">
+              <div class="search-box history-search">
+                <svg>
+                  <use href="#i-search"></use>
+                </svg>
+                <input id="historySearch" type="search"
+                  placeholder="Pesquisar ordem, material, pedido, fornecedor, NF ou local...">
+              </div>
+              <label>
+                <span>Mês da entrada</span>
+                <select id="historyMonthFilter">
+                  <option value="todos">Todos os meses</option>
+                </select>
+              </label>
+              <label>
+                <span>Local de instalação</span>
+                <select id="historyLocationFilter">
+                  <option value="todos">Todos os locais</option>
+                </select>
+              </label>
+              <button class="button button-ghost" id="historyClearFilters"><svg>
+                  <use href="#i-refresh"></use>
+                </svg>Limpar filtros</button>
+            </div>
+
+            <div class="table-scroll large history-table-scroll">
+              <table class="data-table history-table">
+                <thead>
+                  <tr>
+                    <th>Entrada física</th>
+                    <th>Ordem</th>
+                    <th>Material</th>
+                    <th>Descrição</th>
+                    <th>Local de instalação</th>
+                    <th>Requisição</th>
+                    <th>Pedido</th>
+                    <th>Fornecedor</th>
+                    <th>Nota fiscal</th>
+                    <th>MIGO</th>
+                    <th>Lançamento SAP</th>
+                    <th>Valor</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTable"></tbody>
+              </table>
+            </div>
+
+            <div class="pagination">
+              <span id="historyCount">0 registros</span>
+              <div>
+                <button id="historyPrevPage">Anterior</button>
+                <span id="historyPageIndicator">1 / 1</span>
+                <button id="historyNextPage">Próxima</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-aprovisionamento">
+          <div class="page-panel provisioning-panel">
+            <div class="section-heading">
+              <div>
+                <span class="eyebrow">Separação física dos materiais</span>
+                <h2>Controle de aprovisionamento</h2>
+                <p>Registre quanto já foi separado, quem realizou a separação e onde o material está armazenado.</p>
+              </div>
+              <button class="button button-secondary" id="provisioningExport"><svg>
+                  <use href="#i-download"></use>
+                </svg>Exportar aprovisionamento</button>
+            </div>
+
+            <div class="provisioning-edit-notice" id="provisioningEditNotice">
+              Na Administração, edite as linhas e clique em Salvar. As alterações ficam armazenadas neste navegador.
+            </div>
+
+            <div id="provisioningKpis" class="summary-grid provisioning-summary"></div>
+
+            <div class="history-filter-bar provisioning-filter-bar">
+              <div class="search-box history-search">
+                <svg><use href="#i-search"></use></svg>
+                <input id="provisioningSearch" type="search"
+                  placeholder="Pesquisar ordem, material, descrição, responsável ou Local/BAG...">
+              </div>
+              <label>
+                <span>Status</span>
+                <select id="provisioningStatusFilter">
+                  <option value="todos">Todos os status</option>
+                  <option value="Separado">Separado</option>
+                  <option value="Parcial">Parcial</option>
+                  <option value="Não separado">Não separado</option>
+                </select>
+              </label>
+              <button class="button button-ghost" id="provisioningClearFilters"><svg>
+                  <use href="#i-refresh"></use>
+                </svg>Limpar filtros</button>
+            </div>
+
+            <div class="table-scroll large provisioning-table-scroll">
+              <table class="data-table provisioning-table">
+                <thead>
+                  <tr>
+                    <th>Status</th>
+                    <th>Ordem</th>
+                    <th>Material</th>
+                    <th>Descrição</th>
+                    <th>Necessária</th>
+                    <th>Separada</th>
+                    <th>Data</th>
+                    <th>Responsável</th>
+                    <th>Local/BAG</th>
+                    <th>Observação</th>
+                    <th>Ação</th>
+                  </tr>
+                </thead>
+                <tbody id="provisioningTable"></tbody>
+              </table>
+            </div>
+
+            <div class="pagination">
+              <span id="provisioningCount">0 registros</span>
+              <div>
+                <button id="provisioningPrevPage">Anterior</button>
+                <span id="provisioningPageIndicator">1 / 1</span>
+                <button id="provisioningNextPage">Próxima</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-financeiro">
+          <div class="page-panel">
+            <div class="section-heading">
+              <div><span class="eyebrow">Projeção de custos</span>
+                <h2>Visão financeira</h2>
+                <p>Projeção financeira da Automotiva por mês da necessidade e ordem.</p>
+              </div>
+            </div>
+
+            <div class="finance-filter-bar">
+              <div class="finance-filter-title">
+                <svg>
+                  <use href="#i-filter"></use>
+                </svg>
+                <div>
+                  <strong>Filtro financeiro</strong>
+                  <span>Selecione o mês da necessidade</span>
+                </div>
+              </div>
+
+              <label>
+                <span>Mês da necessidade</span>
+                <select id="financeMonthFilter">
+                  <option value="todos">Todos os meses</option>
+                </select>
+              </label>
+
+              <button class="button button-ghost" id="financeClearFilter">
+                <svg>
+                  <use href="#i-refresh"></use>
+                </svg>
+                Limpar filtro
+              </button>
+
+              <div class="finance-filter-summary" id="financeFilterSummary">
+                Todos os meses
+              </div>
+            </div>
+
+            <div id="financeKpis" class="summary-grid"></div>
+
+            <div class="two-column-layout finance-layout">
+              <div class="card embedded">
+                <div class="card-header">
+                  <div>
+                    <span class="eyebrow">Necessidade selecionada</span>
+                    <h2 id="monthlyFinanceTitle">Projeção mensal</h2>
+                  </div>
+                </div>
+                <div id="monthlyFinance" class="vertical-bars"></div>
+              </div>
+
+              <div class="card embedded">
+                <div class="card-header">
+                  <div>
+                    <span class="eyebrow">Automotiva</span>
+                    <h2>Maiores custos por ordem</h2>
+                  </div>
+                </div>
+                <div id="orderCostRanking" class="bar-ranking"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-relatorios">
+          <div class="page-panel">
+            <div class="section-heading">
+              <div><span class="eyebrow">Saídas gerenciais</span>
+                <h2>Relatórios</h2>
+                <p>Gere arquivos para análise, reunião de follow-up e compartilhamento.</p>
+              </div>
+            </div>
+            <div class="report-grid">
+              <button class="report-card" id="reportFull"><svg>
+                  <use href="#i-download"></use>
+                </svg><strong>Base completa</strong><span>Exportar todas as demandas em CSV compatível com
+                  Excel.</span></button>
+              <button class="report-card" id="reportCritical"><svg>
+                  <use href="#i-alert"></use>
+                </svg><strong>Itens críticos</strong><span>Exportar apenas atrasados, vencidos e entregas
+                  críticas.</span></button>
+              <button class="report-card" id="reportHistory"><svg>
+                  <use href="#i-check"></use>
+                </svg><strong>Histórico concluídos</strong><span>Exportar materiais recebidos com a respectiva data de
+                  entrada física.</span></button>
+              <button class="report-card" id="reportSummary"><svg>
+                  <use href="#i-report"></use>
+                </svg><strong>Resumo executivo</strong><span>Copiar os principais indicadores para a área de
+                  transferência.</span></button>
+              <button class="report-card" id="reportPrint"><svg>
+                  <use href="#i-print"></use>
+                </svg><strong>Imprimir painel</strong><span>Abrir a visualização de impressão do
+                  navegador.</span></button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="importModal" hidden>
+    <div class="modal import-modal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+      <button class="modal-close" id="closeImportModal" aria-label="Fechar">×</button>
+      <div class="modal-icon"><svg>
+          <use href="#i-file"></use>
+        </svg></div>
+      <h2 id="importModalTitle">Importação do Excel</h2>
+      <p id="importModalMessage">Selecione a planilha atualizada para carregar os dados do painel.</p>
+      <div class="import-result-grid" id="importModalDetails"></div>
+      <div class="modal-actions import-modal-actions">
+        <button class="button button-ghost" id="discardImportButton">Remover dados importados</button>
+        <button class="button button-secondary" id="closeImportModalButton">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="dados.js"></script>
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script src="importador.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
